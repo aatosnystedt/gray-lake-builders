@@ -70,6 +70,10 @@ together with the family tokens.
 Each folder reads its own `.env` (see `.env.local.example`). Without a project
 id the site still builds on its fallback copy.
 
+Deploying the site: `npm run deploy:staging` in `site/` builds and publishes to
+Cloudflare Workers (`site/wrangler.jsonc`), at
+https://gray-lake-builders.remodelrevenue.com.
+
 Deploying the Studio: `npm run deploy` in `studio/`. Published content shows on
 the site after the next build and deploy.
 
