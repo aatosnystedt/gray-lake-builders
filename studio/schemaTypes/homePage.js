@@ -1,4 +1,4 @@
-import { DEFAULT_HERO } from '../../content/defaults';
+import { DEFAULT_HERO } from '../../site/src/content/defaults.js';
 
 /* The homepage singleton. Only the hero is modelled for now -- the rest of the
    page is still hardcoded markup, and gets added here section by section. */

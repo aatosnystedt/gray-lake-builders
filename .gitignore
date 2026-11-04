@@ -7,10 +7,12 @@
 # Node
 node_modules/
 
-# Next
-.next/
-out/
+# Builds
+dist/
+.astro/
+.sanity/
 
 # Env
+.env
 .env.local
 .env*.local

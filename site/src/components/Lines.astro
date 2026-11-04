@@ -1,0 +1,10 @@
+---
+/* A heading line break is authored as a newline in Sanity. Mobile hides the
+   <br> in CSS and the text reflows, so the space before each break has to be
+   real. `italicAmpersand` sets each "&" in Fraunces italic (form heading). */
+const { text, italicAmpersand = false } = Astro.props;
+const lines = text.split('\n').map((line) => (italicAmpersand ? line.split('&') : [line]));
+---
+{lines.map((parts, i) => (
+  <>{i > 0 && ' '}{i > 0 && <br />}{parts.map((part, j) => <>{j > 0 && <em>&amp;</em>}{part}</>)}</>
+))}

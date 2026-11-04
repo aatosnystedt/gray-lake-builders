@@ -1,0 +1,12 @@
+---
+import ChevronIcon from './icons/ChevronIcon.astro';
+const { label, links } = Astro.props;
+---
+<div class="nav__item nav__item--menu">
+  <a class="nav__link" href="#">{label}<ChevronIcon /></a>
+  <div class="nav__menu">
+    <ul class="nav__menu-list">
+      {links.map((link) => <li><a class="nav__menu-link" href="#">{link}</a></li>)}
+    </ul>
+  </div>
+</div>

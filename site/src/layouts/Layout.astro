@@ -1,0 +1,27 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { themeCss } from '../lib/themeStyles.js';
+
+const { title = 'Gray Lake Builders — Design-Build Remodeling in Clear Creek County, Colorado' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- the families named by --font-display / --font-body in tokens.css -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..700;1,9..144,100..700&family=Raleway:ital,wght@0,300..700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <!-- theme.js -> --color-*, --image-*, --logo-*, --owner-* on :root -->
+    <style id="theme" is:inline set:html={themeCss()}></style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

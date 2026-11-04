@@ -1,0 +1,9 @@
+---
+const { id, name, type, label, placeholder, required } = Astro.props;
+---
+<div class="field">
+  <label class="field__label" for={id}>{label}</label>
+  {type === 'textarea'
+    ? <textarea class="field__input field__input--area" {id} {name} {placeholder} {required} />
+    : <input class="field__input" {type} {id} {name} {placeholder} {required} />}
+</div>

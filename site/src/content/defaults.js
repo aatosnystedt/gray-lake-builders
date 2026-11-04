@@ -3,8 +3,8 @@
    --------------------------------------------------------------------------
    The words the site ships with. Anything a project specifies — a Sanity
    field, an override passed in code — wins; anything it leaves out renders
-   what's here. The Sanity fallbacks (sanity/queries.js) and the Studio's
-   initial values (sanity/schemaTypes/homePage.js) both read this file, so the
+   what's here. The Sanity fallbacks (site/src/lib/sanity.js) and the Studio's
+   initial values (studio/schemaTypes/homePage.js) both read this file, so the
    three can't drift apart.
 
    A newline in a heading is a line break on desktop and ignored on mobile.

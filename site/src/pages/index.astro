@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Lines from '../components/Lines.astro';
+import NavMenu from '../components/NavMenu.astro';
+import Field from '../components/Field.astro';
+import ArrowIcon from '../components/icons/ArrowIcon.astro';
+import PhoneIcon from '../components/icons/PhoneIcon.astro';
+import StarIcon from '../components/icons/StarIcon.astro';
+import { DEFAULT_FORM as form } from '../content/defaults.js';
+import { getHomePage } from '../lib/sanity.js';
+import { theme } from '../theme.js';
+
+const SERVICES = [
+  'Bathroom Remodeling',
+  'Building Additions',
+  'Kitchen Remodeling',
+  'Bedroom Remodeling',
+  'Deck Construction',
+  'Garage Remodeling',
+];
+const ABOUT = ['About Us', 'Our Process', 'Reviews'];
+
+const hero = await getHomePage();
+const { images } = theme;
+---
+<Layout>
+  <section class="hero">
+    <div class="hero__bg" role="img" aria-label={images.hero.alt}></div>
+    <div class="hero__scrim"></div>
+
+    <header class="header">
+      <div class="shell header__inner">
+        <a class="brand" href="#" aria-label="Gray Lake Builders — home">
+          <img src={images.logo.src} alt={images.logo.alt} />
+        </a>
+
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          <NavMenu label="Services" links={SERVICES} />
+          <div class="nav__item"><a class="nav__link" href="#">Featured Projects</a></div>
+          <NavMenu label="About Us" links={ABOUT} />
+          <div class="nav__item"><a class="nav__link" href="#">Contact</a></div>
+
+          <a class="btn btn--primary nav__cta" href="#consult">
+            <span>{hero.heroPrimaryCtaLabel}</span>
+            <ArrowIcon />
+          </a>
+        </nav>
+
+        <a class="phone" href="tel:+17205002000">
+          <PhoneIcon />
+          <span>(720) 500-2000</span>
+        </a>
+
+        <a class="btn btn--primary header__cta" href="#consult">
+          <span>{hero.heroPrimaryCtaLabel}</span>
+          <ArrowIcon />
+        </a>
+
+        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+          <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell hero__inner">
+      <div class="hero__copy">
+        <div class="rating">
+          <img class="rating__g" src={images.ratingIcon.src} alt={images.ratingIcon.alt} width="25" height="25" />
+          <span class="rating__score">5.0</span>
+          <span class="rating__stars" role="img" aria-label="5 out of 5 stars">
+            {Array.from({ length: 5 }, () => <StarIcon />)}
+          </span>
+          <span class="rating__count">(18)</span>
+        </div>
+
+        <h1 class="hero__title"><Lines text={hero.heroHeading} /></h1>
+
+        <p class="hero__lede">{hero.heroSubheading}</p>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#consult">
+            <span>{hero.heroPrimaryCtaLabel}</span>
+            <ArrowIcon />
+          </a>
+          <a class="btn btn--light" href="#projects">{hero.heroSecondaryCtaLabel}</a>
+        </div>
+      </div>
+
+      <img class="hero__owner" src={images.owner.src} alt={images.owner.alt} />
+
+      <div class="card" id="consult">
+        <h2 class="card__title"><Lines text={form.heading} italicAmpersand /></h2>
+        <p class="card__sub">{form.subheading}</p>
+
+        <form class="form" novalidate>
+          {form.fields.map((field) => <Field {...field} />)}
+          <button class="form__submit" type="submit">{form.submit}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script src="../scripts/site.js"></script>
+</Layout>

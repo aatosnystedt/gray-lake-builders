@@ -1,22 +1,22 @@
 # Gray Lake Builders
 
-Next.js (App Router) site with an embedded Sanity Studio. The hero copy comes
-from Sanity; everything else on the page is still markup.
+Static Astro site (`site/`) plus a standalone Sanity Studio (`studio/`), the
+same setup as the JB Construction site. The hero copy comes from Sanity at
+build time; everything else on the page is still markup.
 
 ## Structure
 
-    app/(site)/page.jsx         the homepage — server component, reads Sanity
-    app/(site)/theme.js         colours + images — the per-brand swap file
-    app/(site)/tokens.css       every other design value (the fixed system)
-    app/(site)/themeStyles.js   turns theme.js into CSS custom properties
-    app/(site)/globals.css      component styles, built only from tokens
-    app/(site)/icons.jsx        the system icons (arrow, phone, chevron, star)
-    content/defaults.js         default copy — hero CTAs and the whole form
-    app/(site)/SiteBehaviors.jsx  mobile nav panel + hero photo/white seam
-    app/studio/[[...tool]]/     the embedded Studio at /studio
-    sanity/                     schema, structure, client, queries
-    sanity.config.js            Studio config
-    public/assets/              hero photo, owner cutout, logo, Google mark
+    site/src/pages/index.astro    the homepage, reads Sanity at build time
+    site/src/theme.js             colours + images, the per-brand swap file
+    site/src/styles/tokens.css    every other design value (the fixed system)
+    site/src/lib/themeStyles.js   turns theme.js into CSS custom properties
+    site/src/styles/global.css    component styles, built only from tokens
+    site/src/components/icons/    the system icons (arrow, phone, chevron, star)
+    site/src/content/defaults.js  default copy: hero CTAs and the whole form
+    site/src/scripts/site.js      mobile nav panel + hero photo/white seam
+    site/src/lib/sanity.js        Sanity client + homePage query with fallbacks
+    site/public/assets/           hero photo, owner cutout, logo, Google mark
+    studio/                       Sanity Studio: config, schema, structure
 
 ## Theming
 
@@ -51,7 +51,7 @@ Images carry the geometry that depends on the file:
 ### Icons
 
 The button arrow, phone handset, dropdown chevron and rating star live in
-`app/(site)/icons.jsx` and are part of the fixed system: import them, don't
+`site/src/components/icons/` and are part of the fixed system: import them, don't
 redraw them. They paint with `currentColor`, so they take the theme's colours.
 
 ### Type
@@ -59,24 +59,25 @@ redraw them. They paint with `currentColor`, so they take the theme's colours.
 - Headings — Fraunces (300), `--font-display`
 - Body / UI — Raleway, `--font-body`
 
-Both are loaded from Google Fonts in `app/(site)/layout.jsx`; change that URL
+Both are loaded from Google Fonts in `site/src/layouts/Layout.astro`; change that URL
 together with the family tokens.
 
 ## Local development
 
-    npm install
-    npm run dev
+    cd site && npm install && npm run dev      # http://localhost:4321
+    cd studio && npm install && npm run dev    # http://localhost:3333
 
-Then visit http://localhost:3000 (the Studio is at /studio). Copy
-`.env.local.example` to `.env.local` and fill in the project id first — without
-it the Studio route throws, though the homepage still renders on its fallback
-copy.
+Each folder reads its own `.env` (see `.env.local.example`). Without a project
+id the site still builds on its fallback copy.
+
+Deploying the Studio: `npm run deploy` in `studio/`. Published content shows on
+the site after the next build and deploy.
 
 ## Content
 
 ### Defaults
 
-`content/defaults.js` holds the copy the site ships with: the hero heading,
+`site/src/content/defaults.js` holds the copy the site ships with: the hero heading,
 subheading and both button labels, plus the form's heading, subheadline,
 every field's label and placeholder, and the submit label. Whatever a project
 specifies wins; whatever it leaves out renders the default. The Sanity
@@ -93,20 +94,20 @@ from the Studio sidebar rather than through a list, with duplicate and delete
 removed. It currently carries the hero heading, subheading, and the two CTA
 labels; further sections get added to the same document as they are modelled.
 
-Every field falls back to `content/defaults.js`, so a missing document, a
+Every field falls back to `site/src/content/defaults.js`, so a missing document, a
 blank field, or an unreachable Sanity all still render a complete page (see
-`sanity/queries.js`). Published copy is cached for 60s (`revalidate`).
+`site/src/lib/sanity.js`).
 
 ## Notes
 
 - Breakpoints (1180px / 1040px / 620px) are literals in `globals.css`; 1040px
-  is mirrored in `SiteBehaviors.jsx`.
+  is mirrored in `site/src/scripts/site.js`.
 - The desktop nav dropdowns are CSS-only (`:hover` + `:focus-within`). Below
   1040px the same markup becomes a full-screen panel behind a hamburger, and
   the submenu parents expand in place instead. Both paths honour
   `prefers-reduced-motion`.
 - Below 1040px the hero photo stops partway down the form and the rest of the
-  page is white. `--hero-cut` is measured in `SiteBehaviors.jsx` because CSS
+  page is white. `--hero-cut` is measured in `site/src/scripts/site.js` because CSS
   can't see where the card lands from an absolutely positioned backdrop;
   `--hero-overlap` (in `tokens.css`) sets how far the card crosses the seam.
 - The hero heading is one string with a newline in it. The newline becomes a

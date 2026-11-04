@@ -1,17 +1,5 @@
-'use client';
-
-/* Everything that used to live in main.js: the mobile nav panel and the
-   measurement behind the hero's photo/white seam. Both are plain DOM work
-   against markup the server already rendered, so they run once on mount and
-   clean up after themselves. */
-
-import { useEffect } from 'react';
-
-export function SiteBehaviors() {
-  useEffect(mountNav, []);
-  useEffect(mountHeroCut, []);
-  return null;
-}
+/* The mobile nav panel and the measurement behind the hero's photo/white
+   seam. Plain DOM work against the static markup; runs once on load. */
 
 /* Mobile nav panel.
    The desktop bar and the mobile panel share one set of links, so the only
@@ -39,51 +27,33 @@ function mountNav() {
     if (!open) collapseAll();
   };
 
-  const onToggle = () => setOpen(!body.classList.contains(OPEN));
+  toggle.addEventListener('click', () => setOpen(!body.classList.contains(OPEN)));
 
-  const onKeydown = (e) => {
+  document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && body.classList.contains(OPEN)) {
       setOpen(false);
       toggle.focus();
     }
-  };
+  });
 
   // In the panel a submenu parent expands in place rather than following its
   // href -- there is no hover on touch. The desktop bar is untouched.
-  const onSubmenuClick = (e) => {
-    if (!mq.matches) return;
-    e.preventDefault();
-    e.currentTarget.parentElement.classList.toggle('is-expanded');
-  };
+  nav.querySelectorAll('.nav__item--menu > .nav__link').forEach((link) =>
+    link.addEventListener('click', (e) => {
+      if (!mq.matches) return;
+      e.preventDefault();
+      link.parentElement.classList.toggle('is-expanded');
+    })
+  );
 
-  const onNavigate = () => setOpen(false);
+  nav
+    .querySelectorAll('.nav__menu-link, .nav__item:not(.nav__item--menu) .nav__link')
+    .forEach((link) => link.addEventListener('click', () => setOpen(false)));
 
   // resizing up to the desktop bar clears any mobile state
-  const onMqChange = (e) => {
+  mq.addEventListener('change', (e) => {
     if (!e.matches) setOpen(false);
-  };
-
-  const submenuLinks = [...nav.querySelectorAll('.nav__item--menu > .nav__link')];
-  const navigatingLinks = [
-    ...nav.querySelectorAll(
-      '.nav__menu-link, .nav__item:not(.nav__item--menu) .nav__link'
-    ),
-  ];
-
-  toggle.addEventListener('click', onToggle);
-  document.addEventListener('keydown', onKeydown);
-  submenuLinks.forEach((l) => l.addEventListener('click', onSubmenuClick));
-  navigatingLinks.forEach((l) => l.addEventListener('click', onNavigate));
-  mq.addEventListener('change', onMqChange);
-
-  return () => {
-    toggle.removeEventListener('click', onToggle);
-    document.removeEventListener('keydown', onKeydown);
-    submenuLinks.forEach((l) => l.removeEventListener('click', onSubmenuClick));
-    navigatingLinks.forEach((l) => l.removeEventListener('click', onNavigate));
-    mq.removeEventListener('change', onMqChange);
-    setOpen(false);
-  };
+  });
 }
 
 /* Where the hero photo ends on mobile.
@@ -105,15 +75,12 @@ function mountHeroCut() {
   update();
   // the webfonts land after first paint and reflow the headline under the card
   if (document.fonts) document.fonts.ready.then(update);
-  // the hero's own height barely moves when the copy rewraps, so watch the
-  // card as well -- it is the element whose position we are actually tracking
+  // watch the card too -- it is the element whose position we actually track
   const ro = new ResizeObserver(update);
   ro.observe(hero);
   ro.observe(card);
   window.addEventListener('resize', update);
-
-  return () => {
-    ro.disconnect();
-    window.removeEventListener('resize', update);
-  };
 }
+
+mountNav();
+mountHeroCut();

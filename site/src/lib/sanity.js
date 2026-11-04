@@ -1,11 +1,12 @@
-/* Reading the homepage hero.
+/* Reading the homepage hero at build time.
 
-   The public site must render even when Sanity is unreachable or the document
-   has not been created yet, so every field falls back to the default copy in
-   content/defaults.js. `sanity/env` throws on missing config (the Studio
-   needs that to be loud), which is why the client is imported lazily here. */
+   The site must build even when Sanity is unreachable or the document has not
+   been created yet, so every field falls back to the default copy in
+   content/defaults.js. */
 
-import { DEFAULT_HERO } from '../content/defaults';
+import { createClient } from '@sanity/client';
+
+import { DEFAULT_HERO } from '../content/defaults.js';
 
 export const HERO_FALLBACK = {
   heroHeading: DEFAULT_HERO.heading,
@@ -21,13 +22,22 @@ const HOME_PAGE_QUERY = `*[_type == "homePage" && _id == "homePage"][0]{
   heroSecondaryCtaLabel
 }`;
 
-export async function getHomePage() {
-  if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) return HERO_FALLBACK;
+const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
 
+const client = projectId
+  ? createClient({
+      projectId,
+      dataset: import.meta.env.PUBLIC_SANITY_DATASET || 'production',
+      apiVersion: import.meta.env.PUBLIC_SANITY_API_VERSION || '2024-10-01',
+      useCdn: false,
+      perspective: 'published',
+    })
+  : null;
+
+export async function getHomePage() {
+  if (!client) return HERO_FALLBACK;
   try {
-    const { client } = await import('./client');
-    const doc = await client.fetch(HOME_PAGE_QUERY);
-    return withFallbacks(doc);
+    return withFallbacks(await client.fetch(HOME_PAGE_QUERY));
   } catch (error) {
     console.warn('[sanity] homePage fetch failed, using fallback copy:', error.message);
     return HERO_FALLBACK;

@@ -4,8 +4,8 @@
     {
       "name": "gray-lake",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "port": 3000
+      "runtimeArgs": ["--prefix", "site", "run", "dev"],
+      "port": 4321
     }
   ]
 }

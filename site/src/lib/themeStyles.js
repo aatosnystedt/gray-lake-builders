@@ -1,7 +1,7 @@
 /* Turns theme.js into the custom properties the stylesheets read. The result
-   is rendered as a <style> block by app/(site)/layout.jsx. */
+   is rendered as a <style> block by src/layouts/Layout.astro. */
 
-import { theme } from './theme';
+import { theme } from '../theme.js';
 
 const toKebab = (name) => name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 
