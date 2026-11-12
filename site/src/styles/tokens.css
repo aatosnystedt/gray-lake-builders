@@ -21,7 +21,7 @@
 :root {
   /* ======================================================== typography */
 
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Marcellus", Georgia, serif;
   --font-body:    "Raleway", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --weight-light:    300;
@@ -55,7 +55,7 @@
   /* ============================================================ layout */
 
   --layout-shell:  1144px;
-  --layout-gutter: 20px;
+  --layout-gutter: 16px;
 
   /* ============================================================= radii */
 
