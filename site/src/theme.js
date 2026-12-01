@@ -19,8 +19,10 @@ export const theme = {
     /* text and icons sitting on the accent */
     onAccent: '#ffffff',
 
-    /* ground behind the whole page */
+    /* behind the hero photo while it loads */
     page: '#0d1628',
+    /* dark section ground: the accent taken almost to black */
+    surfaceDark: '#1c0b13',
     /* text and icons over the hero photo: nav, phone, headline, lede, rating */
     heroText: '#ffffff',
     /* the wash laid over the hero photo (alpha is set by the system) */
@@ -31,19 +33,30 @@ export const theme = {
     /* card, dropdown, mobile nav panel, light button, form fields */
     surface: '#ffffff',
     surfaceHover: '#eceef2',
+    /* the page background: every light section sits on this warm off-white */
+    surfaceAlt: '#fbf9f8',
 
     /* text on surfaces */
     ink: '#17182b',
     /* form labels */
     inkSoft: '#2a2c3c',
+    /* secondary text on surfaces */
+    inkMuted: '#5b5d6b',
     /* the form card's subtitle */
     inkStrong: '#000000',
 
     placeholder: '#a2a8b2',
     border: '#dcdfe4',
 
+    /* the fine line inside framed cards */
+    gold: '#c8ab72',
+    /* the same gold, dark enough to read as text */
+    goldText: '#8a6d33',
+
     /* review stars */
     rating: '#d3a94b',
+    /* the verified mark beside them */
+    verified: '#1d9bf0',
   },
 
   images: {
@@ -66,10 +79,11 @@ export const theme = {
          row is treated as empty, so the subject lands flush on the fold.
          Use `height` if the image has no such strip. */
       solidHeight: 832,
-      /* rendered width on desktop, and how far to shift it off centre -- the
-         subject isn't centred in the file */
+      /* largest rendered width on desktop, and how far to pull the file left
+         of the form card's edge: -79% stands him just beside the card, not behind it. The hero-owner tokens size him down on
+         smaller screens from these same proportions. */
       displayWidth: '560px',
-      offsetX: '-44%',
+      offsetX: '-79%',
     },
 
     /* The logo is drawn once and recoloured with CSS filters: `onDark` over

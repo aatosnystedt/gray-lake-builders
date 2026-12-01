@@ -9,15 +9,20 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  /* jumps and keyboard focus stop below the sticky bar */
+  scroll-padding-top: calc(var(--header-stuck-height) + var(--header-anchor-gap));
+}
 
 body {
   margin: 0;
   font-family: var(--font-body);
   font-size: var(--body-size);
   line-height: var(--body-leading);
+  font-variant-numeric: lining-nums;
   color: var(--color-hero-text);
-  background: var(--color-page);
+  background: var(--color-surface-alt);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -33,9 +38,12 @@ img { display: block; max-width: 100%; }
 
 .hero {
   position: relative;
+  background: var(--color-page);
   isolation: isolate;
   min-height: var(--hero-min-height);
+  padding-top: calc(var(--header-offset) + var(--header-height));   /* the fixed header's room */
   overflow: hidden;
+  overflow: clip;   /* hidden would let a jump to the form scroll the photo */
 }
 
 .hero__bg,
@@ -58,22 +66,105 @@ img { display: block; max-width: 100%; }
   position: absolute;
   z-index: var(--z-hero-owner);
   bottom: 0;
-  left: 50%;
+  /* the form card's left edge */
+  left: calc(50% + min(var(--layout-shell), 100% - var(--layout-gutter) * 2) / 2 - var(--hero-card-width));
   /* the owner's resting offset; the entrance keyframe adds travel on top */
   --owner-x: var(--owner-offset-x);
   --owner-y: var(--owner-offset-y);
   transform: translate(var(--owner-x), var(--owner-y));
-  width: var(--owner-width);
+  width: var(--hero-owner-width);
   height: auto;
   pointer-events: none;
 }
 
 /* ------------------------------------------------------------------ header */
 
+/* Fixed over the page: clear on the photo, then a frosted bar once the page
+   scrolls (`is-stuck`, set by site.js). The ground is a pseudo-element and the
+   pieces move one by one because a transform or backdrop-filter on the header
+   itself would trap the fixed mobile panel inside it. */
+
 .header {
-  position: relative;
+  position: fixed;
+  inset: 0 0 auto;
   z-index: var(--z-header);
   padding-top: var(--header-offset);
+  pointer-events: none;   /* the strip below the stuck bar stays clickable */
+  --header-shift: calc(var(--header-stuck-height) / 2 - var(--header-offset) - var(--header-height) / 2);
+}
+
+.header__inner > * { pointer-events: auto; }
+
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--header-stuck-height);
+  background: var(--header-stuck-ground);
+  -webkit-backdrop-filter: var(--header-stuck-filter);
+  backdrop-filter: var(--header-stuck-filter);
+  box-shadow: var(--shadow-header);
+  opacity: 0;
+  transition: opacity var(--duration-header-fade) ease;
+}
+
+.header.is-stuck::before { opacity: 1; pointer-events: auto; }
+
+.brand { transition: translate var(--duration-header-move) var(--ease-header); }
+
+.header .header__cta {   /* outranks .btn's own transition */
+  transition: background-color var(--duration-hover) ease,
+              translate var(--duration-header-move) var(--ease-header);
+}
+
+.header.is-stuck .brand,
+.header.is-stuck .phone,
+.header.is-stuck .header__cta,
+.header.is-stuck .nav-toggle { translate: 0 var(--header-shift); }
+
+.header.is-stuck .brand img {
+  scale: var(--header-logo-scale);
+  filter: var(--logo-filter-on-light);
+}
+
+.header.is-stuck .nav__link,
+.header.is-stuck .phone,
+.header.is-stuck .nav-toggle { color: var(--color-ink); }
+
+.header.is-stuck .nav { --menu-bridge: var(--header-stuck-bridge); }
+
+/* desktop only: below this the nav is a fixed panel */
+@media (min-width: 1041px) {
+  .nav { transition: translate var(--duration-header-move) var(--ease-header); }
+  .header.is-stuck .nav { translate: 0 var(--header-shift); }
+
+  /* one size throughout, so it only moves and recolours with the bar */
+  .brand img,
+  .header.is-stuck .brand img { scale: none; }
+  .header .brand img { width: calc(var(--logo-width) * var(--header-logo-scale)); }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header::before { background: var(--color-surface); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header::before {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* the fade stays; the movement goes */
+@media (prefers-reduced-motion: reduce) {
+  .header { --duration-header-move: var(--duration-reduced); }
+}
+
+/* nothing can restyle it on scroll, so it stays on the photo */
+@media (scripting: none) {
+  .header { position: absolute; }
 }
 
 .header__inner {
@@ -82,10 +173,15 @@ img { display: block; max-width: 100%; }
   min-height: var(--header-height);
 }
 
+.brand { flex: none; }
+
 .brand img {
   width: var(--logo-width);
   height: auto;
   filter: var(--logo-filter-on-dark);
+  transform-origin: left center;
+  transition: scale var(--duration-header-move) var(--ease-header),
+              filter var(--duration-header-fade) ease;
 }
 
 .nav {
@@ -105,7 +201,8 @@ img { display: block; max-width: 100%; }
   letter-spacing: var(--tracking-wide);
   text-decoration: none;
   white-space: nowrap;
-  transition: opacity var(--duration-hover) ease;
+  transition: opacity var(--duration-hover) ease,
+              color var(--duration-header-fade) ease;
 }
 
 .nav__link:hover { opacity: var(--hover-dim); }
@@ -182,8 +279,8 @@ img { display: block; max-width: 100%; }
   .nav__menu,
   .nav__menu-link,
   .arrow { transition-duration: var(--duration-reduced); }
-  .btn--primary:hover .arrow,
-  .btn--primary:focus-visible .arrow { transform: none; }
+  .btn:hover .arrow,
+  .btn:focus-visible .arrow { transform: none; }
   .nav__menu-link:hover,
   .nav__menu-link:focus-visible { transform: none; }
 
@@ -216,19 +313,24 @@ img { display: block; max-width: 100%; }
   display: inline-flex;
   align-items: center;
   gap: var(--phone-gap);
-  margin-left: var(--phone-offset);
+  margin-left: auto;
   color: var(--color-hero-text);
   font-size: var(--nav-size);
   font-weight: var(--nav-weight);
   text-decoration: none;
   white-space: nowrap;
-  transition: opacity var(--duration-hover) ease;
+  transition: opacity var(--duration-hover) ease,
+              color var(--duration-header-fade) ease,
+              translate var(--duration-header-move) var(--ease-header);
 }
 
 .phone:hover { opacity: var(--hover-dim); }
 .phone__icon { flex: none; }
 
-.header__cta { margin-left: auto; }
+.header__cta {
+  margin-left: var(--phone-offset);
+  padding-inline: var(--header-button-padding-x);
+}
 
 /* hamburger -- only ever visible below the desktop bar's breakpoint */
 
@@ -243,6 +345,8 @@ img { display: block; max-width: 100%; }
   background: none;
   color: var(--color-hero-text);
   cursor: pointer;
+  transition: color var(--duration-header-fade) ease,
+              translate var(--duration-header-move) var(--ease-header);
 }
 
 .nav-toggle__bars {
@@ -272,6 +376,24 @@ img { display: block; max-width: 100%; }
 
 /* ----------------------------------------------------------------- buttons */
 
+.btn,
+.form__submit {
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: inherit;
+  font-size: var(--button-size);
+  font-weight: var(--button-weight);
+  letter-spacing: var(--tracking-button);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-hover) ease;
+}
+.btn:hover,
+.form__submit:hover { background: var(--color-accent-hover); }
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -279,42 +401,26 @@ img { display: block; max-width: 100%; }
   gap: var(--button-gap);
   height: var(--button-height);
   padding: 0 var(--button-padding-x);
-  border: 0;
-  border-radius: var(--radius-button);
-  font-family: inherit;
-  font-size: var(--button-size);
-  font-weight: var(--button-weight);
-  letter-spacing: var(--tracking-button);
   line-height: var(--button-leading);
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--duration-hover) ease,
-              color var(--duration-hover) ease;
 }
 
-.btn--primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+.btn:focus-visible,
+.form__submit:focus-visible {
+  outline: var(--focus-outline) solid currentColor;
+  outline-offset: var(--focus-offset);
 }
-
-.btn--primary:hover { background: var(--color-accent-hover); }
-
-.btn--light {
-  background: var(--color-surface);
-  color: var(--color-ink);
-  padding: 0 var(--button-light-padding-x);
-}
-
-.btn--light:hover { background: var(--color-surface-hover); }
+.form__submit:focus-visible { outline-color: var(--color-accent); }
 
 .arrow {
   flex: none;
   transition: transform var(--duration-hover) ease;
 }
 
-.btn--primary:hover .arrow,
-.btn--primary:focus-visible .arrow { transform: translateX(var(--nudge)); }
+.btn:hover .arrow,
+.btn:focus-visible .arrow { transform: translateX(var(--nudge)); }
+
+.btn--light { background: var(--color-surface); color: var(--color-ink); }
+.btn--light:hover { background: var(--color-surface-hover); }
 
 .nav__cta { display: none; }
 
@@ -377,7 +483,9 @@ img { display: block; max-width: 100%; }
 /* headline ---------------------------------------------------------------- */
 
 .hero__title {
+  max-width: var(--display-measure);
   margin: 0;
+  text-wrap: balance;   /* no lone last word */
   font-family: var(--font-display);
   font-optical-sizing: auto;
   font-weight: var(--display-weight);
@@ -386,6 +494,8 @@ img { display: block; max-width: 100%; }
   letter-spacing: var(--tracking-display);
   color: var(--color-hero-text);
 }
+
+.nowrap { white-space: nowrap; }   /* Design-Build stays in one piece */
 
 .hero__lede {
   max-width: var(--lede-measure);
@@ -489,21 +599,10 @@ img { display: block; max-width: 100%; }
 .form__submit {
   display: block;
   width: 100%;
-  padding: var(--submit-padding);
+  height: var(--field-height);
+  padding: 0 var(--button-padding-x);
   margin-top: var(--submit-gap-before);
-  border: 0;
-  border-radius: var(--radius-button);
-  background: var(--color-accent);
-  font-family: inherit;
-  font-size: var(--button-size);
-  font-weight: var(--button-weight);
-  letter-spacing: var(--tracking-button);
-  color: var(--color-on-accent);
-  cursor: pointer;
-  transition: background-color var(--duration-hover) ease;
 }
-
-.form__submit:hover { background: var(--color-accent-hover); }
 
 /* ---------------------------------------------------------------- entrance
    One staggered pass on load. Only opacity and transform are animated, so
@@ -563,6 +662,7 @@ img { display: block; max-width: 100%; }
 .nav__item:nth-child(2) { animation-delay: var(--enter-delay-nav-2); }
 .nav__item:nth-child(3) { animation-delay: var(--enter-delay-nav-3); }
 .nav__item:nth-child(4) { animation-delay: var(--enter-delay-nav-4); }
+.nav__item:nth-child(5) { animation-delay: var(--enter-delay-nav-5); }
 .phone                  { animation-delay: var(--enter-delay-phone); }
 .header__cta            { animation-delay: var(--enter-delay-header-cta); }
 .nav-toggle             { animation-delay: var(--enter-delay-header-cta); }
@@ -571,16 +671,17 @@ img { display: block; max-width: 100%; }
 
 .rating,
 .hero__title,
-.hero__lede,
-.hero__actions .btn {
+.hero__lede {
   animation: glb-rise var(--enter-copy-duration) var(--ease-out) both;
 }
 
 .rating                         { --rise: var(--enter-rating-rise);  animation-delay: var(--enter-rating-delay); }
 .hero__title                    { --rise: var(--enter-title-rise);   animation-delay: var(--enter-title-delay); }
 .hero__lede                     { --rise: var(--enter-lede-rise);    animation-delay: var(--enter-lede-delay); }
-.hero__actions .btn:first-child { --rise: var(--enter-actions-rise); animation-delay: var(--enter-action-1-delay); }
-.hero__actions .btn:last-child  { --rise: var(--enter-actions-rise); animation-delay: var(--enter-action-2-delay); }
+
+.hero__actions .btn { animation: glb-rise var(--enter-copy-duration) var(--ease-out) both; --rise: var(--enter-actions-rise); }
+.hero__actions .btn:first-child { animation-delay: var(--enter-action-1-delay); }
+.hero__actions .btn:last-child  { animation-delay: var(--enter-action-2-delay); }
 
 /* owner + card ------------------------------------------------------------ */
 
@@ -598,15 +699,23 @@ img { display: block; max-width: 100%; }
 
 @media (max-width: 1180px) {
   .nav { margin-left: var(--nav-offset-tablet); gap: var(--nav-gap-tablet); }
-  .phone { margin-left: var(--phone-offset-tablet); }
+  .nav__link { font-size: var(--nav-size-tablet); }
   .hero__inner { column-gap: var(--hero-column-gap-tablet); }
-  /* the copy column narrows faster than the card does here, so track it
-     fluidly to keep the headline on exactly two lines */
-  .hero__title { font-size: var(--display-size-fluid); }
+}
+
+/* no room beside the copy here, so the owner stands below it */
+@media (min-width: 1041px) and (max-width: 1180px) {
+  .hero { --hero-owner-width: var(--hero-owner-width-tablet); }
+  .hero__copy { padding-bottom: calc(var(--hero-owner-width) * var(--hero-owner-ratio) + var(--hero-owner-gap) - var(--hero-padding-bottom)); }
+}
+
+/* below this the bar can't hold the number without crowding the button */
+@media (max-width: 1180px) {
+  .phone { display: none; }
+  .header__cta { margin-left: auto; }
 }
 
 @media (max-width: 1040px) {
-  .phone { display: none; }
   .header__cta { margin-left: auto; }
   .nav-toggle { display: inline-flex; margin-left: var(--toggle-spacing); }
 
@@ -660,6 +769,7 @@ img { display: block; max-width: 100%; }
   .is-nav-open .nav__item:nth-child(2) { transition-delay: calc(var(--panel-stagger-start) + var(--panel-stagger-step)); }
   .is-nav-open .nav__item:nth-child(3) { transition-delay: calc(var(--panel-stagger-start) + var(--panel-stagger-step) * 2); }
   .is-nav-open .nav__item:nth-child(4) { transition-delay: calc(var(--panel-stagger-start) + var(--panel-stagger-step) * 3); }
+  .is-nav-open .nav__item:nth-child(5) { transition-delay: calc(var(--panel-stagger-start) + var(--panel-stagger-step) * 4); }
 
   .nav__link {
     justify-content: flex-start;
@@ -679,6 +789,7 @@ img { display: block; max-width: 100%; }
 
   .nav__cta {
     display: inline-flex;
+    flex: none;   /* a long submenu must scroll the panel, not squash this */
     width: 100%;
     margin-top: var(--panel-cta-gap-before);
     opacity: 0;
@@ -690,7 +801,7 @@ img { display: block; max-width: 100%; }
   .is-nav-open .nav__cta {
     opacity: 1;
     transform: none;
-    transition-delay: calc(var(--panel-stagger-start) + var(--panel-stagger-step) * 4);
+    transition-delay: calc(var(--panel-stagger-start) + var(--panel-stagger-step) * 5);
   }
 
   .chev {
@@ -745,7 +856,6 @@ img { display: block; max-width: 100%; }
   }
   .hero__copy { padding-top: 0; }
   .hero__title { font-size: var(--display-size-tablet); }
-  .hero__title br { display: none; }
   /* the owner leaves the background and becomes a real block between the
      copy and the form, so he reads as content rather than a backdrop */
   .hero__owner {
@@ -766,10 +876,10 @@ img { display: block; max-width: 100%; }
 
   /* The photo used to stretch the whole page because it sat behind the form
      too. It now stops partway down the card: everything below that line is
-     the surface colour, and the card crosses the seam. `--hero-cut` is the
+     the page background, and the card crosses the seam. `--hero-cut` is the
      distance from the top of the hero to that line -- SiteBehaviors measures
      it, since only it knows where the card lands once the copy has wrapped. */
-  .hero { background: var(--color-surface); }
+  .hero { background: var(--color-surface-alt); }
   .hero__bg,
   .hero__scrim {
     bottom: auto;
@@ -778,7 +888,7 @@ img { display: block; max-width: 100%; }
 }
 
 @media (max-width: 620px) {
-  /* the hero repeats this CTA immediately below, so drop it from the bar */
+  /* no room in the bar; it's in the menu panel, and the form is just below */
   .header__cta { display: none; }
   /* with the CTA gone the toggle has to carry the auto margin itself */
   .nav-toggle { margin-left: auto; }

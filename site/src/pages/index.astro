@@ -6,61 +6,75 @@ import Field from '../components/Field.astro';
 import ArrowIcon from '../components/icons/ArrowIcon.astro';
 import PhoneIcon from '../components/icons/PhoneIcon.astro';
 import StarIcon from '../components/icons/StarIcon.astro';
-import { DEFAULT_FORM as form } from '../content/defaults.js';
+import Reviews from '../components/Reviews.astro';
+import OwnerStory from '../components/OwnerStory.astro';
+import ProjectStories from '../components/ProjectStories.astro';
+import Process from '../components/Process.astro';
+import Services from '../components/Services.astro';
+import WhyChooseUs from '../components/WhyChooseUs.astro';
+import ServiceAreas from '../components/ServiceAreas.astro';
+import Faq from '../components/Faq.astro';
+import FinalCta from '../components/FinalCta.astro';
+import Footer from '../components/Footer.astro';
+import { DEFAULT_FORM as form, PHONE } from '../content/defaults.js';
 import { getHomePage } from '../lib/sanity.js';
 import { theme } from '../theme.js';
 
-const SERVICES = [
-  'Bathroom Remodeling',
-  'Building Additions',
-  'Kitchen Remodeling',
-  'Bedroom Remodeling',
-  'Deck Construction',
-  'Garage Remodeling',
-];
-const ABOUT = ['About Us', 'Our Process', 'Reviews'];
-
 const hero = await getHomePage();
+
+const SERVICES = [
+  'Kitchen Remodeling',
+  'Bathroom Remodeling',
+  'Whole Home Remodeling',
+  'Home Additions and ADUs',
+  'Exterior Remodeling',
+  'Deck Construction',
+  'Garage Construction',
+  'Custom Homes',
+];
+const ABOUT = ['About Us', 'Our Process', 'Service Areas'];
+
 const { images } = theme;
 ---
-<Layout>
-  <section class="hero">
-    <div class="hero__bg" role="img" aria-label={images.hero.alt}></div>
-    <div class="hero__scrim"></div>
+<Layout title={hero.seo?.title} description={hero.seo?.description}>
+  <header class="header">
+    <div class="shell header__inner">
+      <a class="brand" href="#" aria-label="Gray Lake Builders — home">
+        <img src={images.logo.src} alt={images.logo.alt} />
+      </a>
 
-    <header class="header">
-      <div class="shell header__inner">
-        <a class="brand" href="#" aria-label="Gray Lake Builders — home">
-          <img src={images.logo.src} alt={images.logo.alt} />
-        </a>
+      <nav class="nav" id="site-nav" aria-label="Primary">
+        <NavMenu label="Services" links={SERVICES} />
+        <div class="nav__item"><a class="nav__link" href="#">Project Stories</a></div>
+        <div class="nav__item"><a class="nav__link" href="#reviews">Reviews</a></div>
+        <NavMenu label="About Us" links={ABOUT} />
+        <div class="nav__item"><a class="nav__link" href="#consult">Contact</a></div>
 
-        <nav class="nav" id="site-nav" aria-label="Primary">
-          <NavMenu label="Services" links={SERVICES} />
-          <div class="nav__item"><a class="nav__link" href="#">Featured Projects</a></div>
-          <NavMenu label="About Us" links={ABOUT} />
-          <div class="nav__item"><a class="nav__link" href="#">Contact</a></div>
-
-          <a class="btn btn--primary nav__cta" href="#consult">
-            <span>{hero.heroPrimaryCtaLabel}</span>
-            <ArrowIcon />
-          </a>
-        </nav>
-
-        <a class="phone" href="tel:+17205002000">
-          <PhoneIcon />
-          <span>(720) 500-2000</span>
-        </a>
-
-        <a class="btn btn--primary header__cta" href="#consult">
+        <a class="btn btn--primary nav__cta" href="#consult">
           <span>{hero.heroPrimaryCtaLabel}</span>
           <ArrowIcon />
         </a>
+      </nav>
 
-        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-          <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span></span>
-        </button>
-      </div>
-    </header>
+      <a class="phone" href={PHONE.href}>
+        <PhoneIcon />
+        <span>{PHONE.label}</span>
+      </a>
+
+      <a class="btn btn--primary header__cta" href="#consult">
+        <span>{hero.heroPrimaryCtaLabel}</span>
+          <ArrowIcon />
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero__bg" role="img" aria-label={images.hero.alt}></div>
+    <div class="hero__scrim"></div>
 
     <div class="shell hero__inner">
       <div class="hero__copy">
@@ -73,7 +87,7 @@ const { images } = theme;
           <span class="rating__count">(18)</span>
         </div>
 
-        <h1 class="hero__title"><Lines text={hero.heroHeading} /></h1>
+        <h1 class="hero__title">{hero.heroHeading.split(/\s+/).map((word, i) => <>{i > 0 && ' '}{word.includes('-') ? <span class="nowrap">{word}</span> : word}</>)}</h1>
 
         <p class="hero__lede">{hero.heroSubheading}</p>
 
@@ -89,8 +103,8 @@ const { images } = theme;
       <img class="hero__owner" src={images.owner.src} alt={images.owner.alt} />
 
       <div class="card" id="consult">
-        <h2 class="card__title"><Lines text={form.heading} italicAmpersand /></h2>
-        <p class="card__sub">{form.subheading}</p>
+        <h2 class="card__title"><Lines text={hero.formHeading ?? form.heading} italicAmpersand /></h2>
+        <p class="card__sub">{hero.formSubheading ?? form.subheading}</p>
 
         <form class="form" novalidate>
           {form.fields.map((field) => <Field {...field} />)}
@@ -99,6 +113,17 @@ const { images } = theme;
       </div>
     </div>
   </section>
+
+  <Reviews />
+  <OwnerStory story={hero.ownerStory} />
+  <ProjectStories stories={hero.projectStories} />
+  <Process process={hero.process} />
+  <Services services={hero.services} />
+  <WhyChooseUs why={hero.whyChooseUs} />
+  <ServiceAreas areas={hero.serviceAreas} />
+  <Faq faq={hero.faq} />
+  <FinalCta cta={hero.finalCta} />
+  <Footer services={hero.services.cards} projects={hero.projectStories.cards} />
 
   <script src="../scripts/site.js"></script>
 </Layout>

@@ -1,0 +1,87 @@
+---
+import { ADDRESS, EMAIL, FOOTER_LINE, PHONE, SOCIALS } from '../content/defaults.js';
+import { googleReviewsUrl } from '../data/reviews.js';
+import { theme } from '../theme.js';
+
+const { services, projects } = Astro.props;
+const { logo } = theme.images;
+
+const COLUMNS = [
+  { title: 'Project Stories', links: projects.map(({ title, href }) => ({ label: title, href })) },
+  { title: 'Services', links: services.map(({ title, href }) => ({ label: title, href })) },
+  {
+    title: 'Navigation',
+    links: [
+      { label: 'Project Stories', href: '/project-stories' },
+      { label: 'Reviews', href: '#reviews' },
+      { label: 'Our Process', href: '/process' },
+      { label: 'About Us', href: '/about' },
+      { label: 'Service Areas', href: '/service-areas' },
+      { label: 'Contact', href: '#contact' },
+    ],
+  },
+];
+const ICONS = {
+  Instagram: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM17 12a5 5 0 1 0-10 0a5 5 0 0 0 10 0zM15 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM18.7 6.4a1.1 1.1 0 1 0-2.2 0a1.1 1.1 0 0 0 2.2 0z',
+  Facebook: 'M14.5 22v-8.4h2.9l.5-3.5h-3.4V8c0-1 .4-1.8 1.8-1.8H18V3.1A22 22 0 0 0 15.6 3C13 3 11.2 4.6 11.2 7.4v2.7H8.3v3.5h2.9V22z',
+};
+// the address shows once it is filled in
+const CONTACT = [
+  { label: 'Phone', text: PHONE.label, href: PHONE.href, icon: 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z' },
+  { label: 'Email', text: EMAIL.label, href: EMAIL.href, icon: 'M4 20q-.825 0-1.412-.587T2 18V6q0-.825.588-1.412T4 4h16q.825 0 1.413.588T22 6v12q0 .825-.587 1.413T20 20zm8.263-7.212q.137-.038.262-.113L19.6 8.25q.2-.125.3-.312t.1-.413q0-.5-.425-.75T18.7 6.8L12 11L5.3 6.8q-.45-.275-.875-.012T4 7.525q0 .25.1.438t.3.287l7.075 4.425q.125.075.263.113t.262.037t.263-.037' },
+  ADDRESS && { label: 'Address', text: ADDRESS, href: googleReviewsUrl, icon: 'M11.3 21.2q-.35-.125-.625-.375Q9.05 19.325 7.8 17.9t-2.087-2.762t-1.275-2.575T4 10.2q0-3.75 2.413-5.975T12 2t5.588 2.225T20 10.2q0 1.125-.437 2.363t-1.275 2.575T16.2 17.9t-2.875 2.925q-.275.25-.625.375t-.7.125t-.7-.125m2.113-9.787Q14 10.825 14 10t-.587-1.412T12 8t-1.412.588T10 10t.588 1.413T12 12t1.413-.587' },
+].filter(Boolean);
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="shell">
+    <div class="footer__brand">
+      <a class="footer__logo" href="#" aria-label="Gray Lake Builders, back to top"><img src={logo.src} alt={logo.alt} width="2560" height="1220" loading="lazy" /></a>
+      <p class="footer__line">{FOOTER_LINE}</p>
+      <ul class="footer__socials" role="list">
+        {SOCIALS.map(({ label, href }) => (
+          <li>
+            <a class="footer__social" href={href} target="_blank" rel="noopener" aria-label={`Gray Lake Builders on ${label}`}>
+              <svg class="footer__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={ICONS[label]} /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="footer__cols">
+      {COLUMNS.map(({ title, links }, i) => (
+        <nav class="footer__col" aria-labelledby={`footer-${i}`}>
+          <h2 class="footer__heading" id={`footer-${i}`}>{title}</h2>
+          <ul class="footer__list" role="list">
+            {links.map(({ label, href }) => <li><a class="footer__link" href={href}>{label}</a></li>)}
+          </ul>
+        </nav>
+      ))}
+
+      <div class="footer__col">
+        <h2 class="footer__heading">Contact Us</h2>
+        <ul class="footer__list footer__contact" role="list">
+          {CONTACT.map(({ label, text, href, icon }) => (
+            <li class="footer__contact-item">
+              <svg class="footer__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={icon} /></svg>
+              <div>
+                <span class="footer__label">{label}:</span>
+                <a class="footer__link" href={href}>{text}</a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bar">
+      <p class="footer__legal">
+        <span>&copy; {year} Gray Lake Builders, LLC. All rights reserved.</span>
+        <a class="footer__link" href="/privacy-policy">Privacy Policy</a>
+        <a class="footer__link" href="/terms-and-conditions">Terms &amp; Conditions</a>
+      </p>
+      <p>Website Designed By <a class="footer__link footer__credit" href="https://remodelrevenue.com" target="_blank" rel="noopener">Remodel Revenue</a></p>
+    </div>
+  </div>
+</footer>

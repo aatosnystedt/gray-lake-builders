@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Why choose us: centred points inside one gold-lined frame, with icons that
+   draw in once (JB Construction's).
+   ========================================================================== */
+
+/* follows the white services section, so the top padding is cut to stop the
+   two stacking into a big gap */
+.why {
+  padding-block: var(--why-padding-top) var(--projects-padding);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* the owner card, round the whole section */
+.why__frame {
+  padding: var(--why-frame-padding);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-card);
+  outline: var(--border-width) solid var(--color-gold);
+  outline-offset: calc(var(--story-card-line) * -1);
+  text-align: center;
+}
+.why__header { max-width: var(--section-header-measure); margin-inline: auto; }
+.why__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.why__intro {
+  max-width: var(--why-intro-measure);
+  margin: var(--section-intro-gap) auto 0;
+  font-size: var(--section-intro-size);
+  line-height: var(--section-intro-leading);
+  text-wrap: balance;
+}
+
+.why__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--why-row-gap) var(--why-column-gap);
+  margin: var(--section-header-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.promise__icon { display: block; margin-inline: auto; width: var(--why-icon); height: var(--why-icon); color: var(--color-accent); }
+.why-icon { display: block; width: 100%; height: 100%; overflow: visible; }
+.why-icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--why-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the last stroke, the one that means something, is gold */
+.why-icon path:last-child { stroke: var(--service-line-color); }
+
+.promise__title {
+  margin: var(--why-title-gap) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--why-promise-size);
+  font-weight: var(--weight-regular);
+  line-height: var(--project-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.promise__body {
+  max-width: var(--why-body-measure);
+  margin: var(--why-promise-gap) auto 0;
+  font-size: var(--why-body-size);
+  line-height: var(--why-body-leading);
+  color: var(--color-ink-muted);
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- draw-in
+   Every stroke waits for its card, then its place in the icon. The gap is
+   twice the stroke and the offset a touch past it, so no cap shows early. */
+
+.is-armed .why-icon path {
+  stroke-dasharray: var(--len) calc(var(--len) * 2);
+  stroke-dashoffset: calc(var(--len) + 2px);
+  transition: stroke-dashoffset var(--why-draw) var(--why-ease);
+  transition-delay: calc(var(--card) * var(--why-card-step) + var(--i) * var(--why-stroke-step));
+}
+.is-armed .is-in .why-icon path { stroke-dashoffset: 0; }
+
+/* the hat drops into place */
+.is-armed .why-icon--hardhat g {
+  transform: translateY(var(--why-drop));
+  transition: transform var(--why-draw) var(--ease-out) calc(var(--card) * var(--why-card-step));
+}
+.is-armed .is-in .why-icon--hardhat g { transform: none; }
+
+/* the magnifier takes one look across the plan */
+.is-armed .is-in .why-icon--magnifier g {
+  animation: why-look var(--why-look) var(--why-ease) calc(var(--card) * var(--why-card-step) + var(--why-draw)) both;
+}
+@keyframes why-look {
+  0%, 100% { transform: none; }
+  35% { transform: translate(-2.5px, -1.5px); }
+  70% { transform: translate(2px, 1px); }
+}
+
+@media (max-width: 900px) {
+  .why__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .why { padding-bottom: var(--projects-padding-mobile); }
+  .why__title { font-size: var(--section-title-size-mobile); }
+  .why__intro { margin-top: var(--section-intro-gap-mobile); }
+  .why__list { margin-top: var(--section-header-gap-mobile); }
+  .why__frame { padding: var(--why-frame-padding-mobile); }
+}
+
+@media (max-width: 620px) {
+  .why__list { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .why-icon path, .why-icon g { transition: none; animation: none; }
+}

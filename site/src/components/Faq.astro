@@ -1,0 +1,31 @@
+---
+const { faq } = Astro.props;
+
+// two separate columns, so opening an answer never moves the other one
+const half = Math.ceil(faq.questions.length / 2);
+const columns = [faq.questions.slice(0, half), faq.questions.slice(half)];
+---
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="shell">
+    <header class="faq__header">
+      <h2 class="faq__title" id="faq-title">{faq.heading}</h2>
+      <p class="faq__intro">{faq.intro}</p>
+    </header>
+
+    <div class="faq__columns">
+      {columns.map((questions) => (
+        <div class="faq__list">
+          {questions.map(({ question, answer }) => (
+            <details class="question" name="faq">
+              <summary class="question__row">
+                <h3 class="question__title">{question}</h3>
+                <span class="question__sign" aria-hidden="true"></span>
+              </summary>
+              <p class="question__answer">{answer}</p>
+            </details>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

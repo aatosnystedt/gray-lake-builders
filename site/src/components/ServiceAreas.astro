@@ -1,0 +1,27 @@
+---
+import { googleMapEmbed } from '../data/reviews.js';
+import { blockToHtml } from '../lib/blocks.js';
+
+const { areas } = Astro.props;
+---
+<section class="areas" id="service-areas" aria-labelledby="areas-title">
+  <div class="shell areas__layout">
+    <div class="areas__content">
+      <h2 class="areas__title" id="areas-title">{areas.heading}</h2>
+      {areas.intro.map((block) => <p class="areas__intro" set:html={blockToHtml(block)} />)}
+
+      <ul class="areas__towns" role="list" aria-label="Where we work">
+        {areas.towns.map(({ name, href }) => (
+          <li class="town">
+            <svg class="town__pin" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="M6 15C2.6 10.6 1 8.2 1 5.9a5 5 0 0 1 10 0C11 8.2 9.4 10.6 6 15z" /><circle cx="6" cy="6" r="1.6" /></svg>
+            {href ? <a class="town__link" href={href}>{name}</a> : <span>{name}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="areas__map">
+      <iframe title="Gray Lake Builders on Google Maps" src={googleMapEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>

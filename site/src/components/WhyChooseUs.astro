@@ -1,0 +1,27 @@
+---
+import WhyIcon from './icons/WhyIcon.astro';
+
+const { why } = Astro.props;
+---
+<section class="why" id="why" aria-labelledby="why-title">
+  <div class="shell">
+    <div class="why__frame">
+      <header class="why__header">
+        <h2 class="why__title" id="why-title">{why.heading}</h2>
+        <p class="why__intro">{why.intro}</p>
+      </header>
+
+      <ul class="why__list" role="list" data-why>
+        {why.points.map(({ title, body }, i) => (
+          <li class="promise" style={`--card:${i % 3}`}>
+            <span class="promise__icon"><WhyIcon index={i} /></span>
+            <h3 class="promise__title">{title}</h3>
+            <p class="promise__body">{body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="../scripts/why.js"></script>

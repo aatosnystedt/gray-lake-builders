@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+// 4K photo, with mirrored forest added on the left so he can sit smaller
+import photo from '../assets/owner-story-forest.webp';
+import { blockToHtml } from '../lib/blocks.js';
+
+const { story } = Astro.props;
+// the company name never splits across lines
+const heading = story.heading.replaceAll('Gray Lake Builders', 'Gray Lake Builders');
+---
+<section class="story" id="about" aria-labelledby="story-title">
+  <div class="story__scene">
+    <Image class="story__photo" src={photo} alt={`${story.ownerName}, ${story.ownerRole}`} widths={[900, 1400, 2000, 2800, 3840, 4838]} sizes="(max-width: 900px) 250vw, 120vw" loading="lazy" />
+  </div>
+
+  <div class="shell story__inner">
+    <div class="story__card">
+      <h2 class="story__title" id="story-title">{heading}</h2>
+
+      <div class="story__body">
+        {story.body.map((block) => <p set:html={blockToHtml(block, 'text-link')} />)}
+      </div>
+
+      <p class="story__sign"><span class="story__name">{story.ownerName}</span>{story.ownerRole}</p>
+    </div>
+  </div>
+</section>

@@ -1,5 +1,20 @@
-/* The mobile nav panel and the measurement behind the hero's photo/white
+/* The sticky header, the mobile nav panel and the measurement behind the hero's photo/white
    seam. Plain DOM work against the static markup; runs once on load. */
+
+/* Sticky header: flips `is-stuck` once the page has moved. Going back takes a
+   smaller scroll position than leaving, so it can't flicker on the line. */
+function mountStickyHeader() {
+  const header = document.querySelector('.header');
+  if (!header) return;
+
+  const update = () => {
+    const stuck = header.classList.contains('is-stuck');
+    header.classList.toggle('is-stuck', window.scrollY > (stuck ? 4 : 16));
+  };
+
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+}
 
 /* Mobile nav panel.
    The desktop bar and the mobile panel share one set of links, so the only
@@ -82,5 +97,6 @@ function mountHeroCut() {
   window.addEventListener('resize', update);
 }
 
+mountStickyHeader();
 mountNav();
 mountHeroCut();

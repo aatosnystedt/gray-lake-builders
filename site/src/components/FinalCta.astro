@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import Field from './Field.astro';
+import PhoneIcon from './icons/PhoneIcon.astro';
+import photo from '../assets/final-cta-photo.jpg';
+import { DEFAULT_FORM as form, PHONE } from '../content/defaults.js';
+
+const { cta } = Astro.props;
+// the hero has the same fields, so these need ids of their own
+const fields = form.fields.map((field) => ({ ...field, id: `cta-${field.id}` }));
+---
+<section class="final" id="contact" aria-labelledby="final-title">
+  <div class="final__scene">
+    <Image class="final__photo" src={photo} alt="Bathroom with a freestanding tub, brass chandelier and windows onto snowy mountains" widths={[640, 1000, 1600, 2560]} sizes="(max-width: 900px) 120vw, 100vw" loading="lazy" />
+  </div>
+
+  <div class="shell final__inner">
+    <div class="final__card">
+      <h2 class="final__title" id="final-title">{cta.heading}</h2>
+      <p class="final__intro">{cta.intro}</p>
+      <a class="final__phone" href={PHONE.href}><PhoneIcon /><span>{PHONE.label}</span></a>
+
+      <form class="form final__form" novalidate>
+        {fields.map((field) => <Field {...field} />)}
+        <button class="form__submit" type="submit">{form.submit}</button>
+      </form>
+    </div>
+  </div>
+</section>

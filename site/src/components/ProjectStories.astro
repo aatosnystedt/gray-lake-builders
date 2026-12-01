@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import ArrowIcon from './icons/ArrowIcon.astro';
+import { blockToHtml } from '../lib/blocks.js';
+import { projectPhoto } from '../lib/projects.js';
+
+const { stories } = Astro.props;
+---
+<section class="projects" id="projects" aria-labelledby="projects-title">
+  <div class="shell">
+    <header class="projects__header">
+      <h2 class="projects__title" id="projects-title">{stories.heading}</h2>
+      {stories.intro.map((block) => <p class="projects__intro" set:html={blockToHtml(block)} />)}
+    </header>
+
+    <ul class="projects__list">
+      {stories.cards.map(({ title, href }) => {
+        const photo = projectPhoto(href);
+        return (
+          <li class="project">
+            <div class="project__media">
+              {photo && <Image class="project__img" src={photo} alt="" widths={[480, 800, 1200, 1600]} sizes="(max-width: 900px) 92vw, 400px" loading="lazy" />}
+            </div>
+            {/* the heading's link covers the whole card, so there is one link per project */}
+            <h3 class="project__title"><a class="project__link" href={href}>{title}</a></h3>
+            <span class="project__more" aria-hidden="true">View project <ArrowIcon /></span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>

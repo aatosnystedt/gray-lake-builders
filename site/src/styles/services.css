@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Services: an equal three-column grid. Each card is a photo with a
+   gold line inside it and the text below. Nothing is
+   hidden behind hover.
+   ========================================================================== */
+
+.services {
+  padding-block: var(--projects-padding);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.services__header { max-width: var(--services-header-measure); }
+.services__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.services__intro {
+  max-width: var(--section-intro-measure);
+  margin: var(--section-intro-gap) 0 0;
+  font-size: var(--section-intro-size);
+  line-height: var(--section-intro-leading);
+  text-wrap: pretty;
+}
+
+.services__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;   /* every card the same height */
+  gap: var(--services-row-gap) var(--services-gap);
+  margin: var(--section-header-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.service__media { position: relative; background: var(--color-surface-hover); }
+.service__media::after {
+  content: "";
+  position: absolute;
+  inset: var(--service-line);
+  border: var(--service-line-width) solid var(--service-line-color);
+  pointer-events: none;
+}
+.service__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--project-ratio);
+  object-fit: cover;
+}
+
+.service__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: var(--service-text-gap);
+}
+.service__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--service-title-size);
+  font-weight: var(--weight-regular);
+  line-height: var(--project-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.service__body {
+  margin: 0;
+  padding-top: var(--service-body-gap);
+  font-size: var(--service-body-size);
+  line-height: var(--service-body-leading);
+  color: var(--color-ink-muted);
+  text-wrap: pretty;
+}
+.service__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--button-gap);
+  margin-top: auto;   /* lines up across the row */
+  padding-top: var(--service-link-gap);
+  color: var(--color-accent);
+  font-size: var(--service-body-size);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+/* the hit area is the card */
+.service__link::after { content: ""; position: absolute; inset: 0; }
+.service__link:focus-visible { outline: 0; }
+.service:has(.service__link:focus-visible) { outline: var(--focus-outline) solid var(--color-accent); outline-offset: var(--focus-offset); }
+
+@media (max-width: 900px) {
+  .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
+}
+
+@media (max-width: 767px) {
+  .services { padding-block: var(--projects-padding-mobile); }
+  .services__title { font-size: var(--section-title-size-mobile); }
+  .services__intro { margin-top: var(--section-intro-gap-mobile); }
+  .services__grid { margin-top: var(--section-header-gap-mobile); gap: var(--services-gap-mobile); }
+}
+
+@media (max-width: 620px) {
+  .services__grid { grid-template-columns: minmax(0, 1fr); }
+}

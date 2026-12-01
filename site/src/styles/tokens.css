@@ -22,40 +22,41 @@
   /* ======================================================== typography */
 
   --font-display: "Marcellus", Georgia, serif;
-  --font-body:    "Raleway", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body:    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --weight-light:    300;
   --weight-regular:  400;
   --weight-medium:   500;
   --weight-semibold: 600;
 
-  --tracking-display: -.02em;   /* every Fraunces heading */
+  --tracking-display: -.02em;   /* every display heading */
   --tracking-wide:    .01em;    /* nav, rating score */
   --tracking-button:  .005em;
   --tracking-label:   .055em;   /* uppercase form labels */
 
-  --body-size:    16px;
+  --body-size:    15px;
   --body-leading: 1.5;
 
   /* hero headline */
   --display-weight:      var(--weight-light);
-  --display-size:        46px;
-  --display-size-fluid:  clamp(36px, 7vw - 36px, var(--display-size)); /* 1040–1180px: holds two lines */
-  --display-size-tablet: 40px;
-  --display-size-mobile: 32px;
-  --display-leading:     1.35;
+  --display-size:        clamp(38px, 4.4vw - 6px, 48px);
+  --display-measure:     650px;   /* three even lines */
+  --display-size-tablet: 46px;
+  --display-size-mobile: 35px;
+  --display-leading:     1.2;
 
   /* hero lede */
-  --lede-size:        15.5px;
-  --lede-size-mobile: 16px;
+  --lede-size:        14.5px;
+  --lede-size-mobile: 15px;
   --lede-weight:      var(--weight-regular);
   --lede-leading:     1.68;
-  --lede-measure:     625px;
+  --lede-measure:     480px;   /* ends short of the owner */
 
   /* ============================================================ layout */
 
-  --layout-shell:  1144px;
-  --layout-gutter: 16px;
+  /* same as JB Construction's --container / --gutter */
+  --layout-shell:  1200px;
+  --layout-gutter: clamp(16px, 5vw, 80px);
 
   /* ============================================================= radii */
 
@@ -72,6 +73,10 @@
 
   --shadow-card: 0 18px 48px color-mix(in srgb, var(--color-shadow) 22%, transparent);
   --shadow-menu: 0 16px 38px color-mix(in srgb, var(--color-shadow) 20%, transparent);
+  /* the sticky bar: just enough to lift it off a white section */
+  --shadow-header:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 3%, transparent),
+    0 6px 24px color-mix(in srgb, var(--color-shadow) 4%, transparent);
   --focus-ring:  0 0 0 3px color-mix(in srgb, var(--color-accent) 10%, transparent);
 
   /* ========================================================== layering */
@@ -81,12 +86,13 @@
   --z-hero-owner:      -1;
   --z-panel:            1;   /* mobile nav panel, inside the header */
   --z-header-controls:  2;   /* logo, CTA and toggle above that panel */
-  --z-header:           3;
+  --z-header:          10;   /* fixed, over every section */
   --z-menu:             5;   /* desktop dropdowns */
 
   /* ============================================================ motion */
 
   --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-header: cubic-bezier(.32, .72, 0, 1);   /* long, soft landing */
 
   --duration-hover:     .2s;    /* nav dim, buttons, fields, arrow nudge */
   --duration-menu:      .18s;   /* desktop dropdown + chevron */
@@ -94,6 +100,9 @@
   --duration-panel-in:  .3s;    /* mobile panel, its items, submenu reveal */
   --duration-panel-out: .28s;
   --duration-toggle:    .32s;   /* hamburger -> X */
+  --duration-header-move: .5s;   /* sticky bar: logo, links and button settle */
+  --duration-header-fade: .32s;  /* sticky bar: ground, shadow and text colour */
+  --duration-zoom:      .7s;    /* photo zoom on hover */
   --duration-reduced:   .01ms;  /* prefers-reduced-motion */
 
   --hover-dim: .75;   /* opacity of nav + phone links on hover */
@@ -119,6 +128,13 @@
      (read by SiteBehaviors.jsx) */
   --hero-overlap: 180px;
 
+  /* The owner shrinks so he never reaches the copy: the vh term keeps his cap
+     below the headline, the vw term keeps his arm right of the paragraph. */
+  --hero-owner-width: min(var(--owner-width), max(440px, 161vh - 780px), 186.7vw - 1890px);
+  --hero-owner-width-tablet: 350px;
+  --hero-owner-ratio: .63;    /* his visible height, as a share of that width */
+  --hero-owner-gap:   28px;
+
   --hero-padding-top:         58px;
   --hero-padding-top-stacked: 80px;
   --hero-padding-bottom:      72px;
@@ -138,16 +154,24 @@
   --header-offset:       25px;
   --header-height:       62px;
 
-  --nav-offset:          105px;
-  --nav-offset-tablet:   48px;
-  --nav-gap:             26px;
-  --nav-gap-tablet:      20px;
-  --nav-size:            15.5px;
-  --nav-weight:          var(--weight-medium);
-  --nav-link-gap:        8px;    /* label to chevron */
+  /* once the page has scrolled */
+  --header-stuck-height: 72px;
+  --header-logo-scale:   .82;    /* desktop: always this size; mobile: shrinks to it when stuck */
+  --header-stuck-bridge: 25px;   /* dropdowns hang from the bar's bottom edge */
+  --header-stuck-ground: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  --header-stuck-filter: saturate(1.8) blur(20px);
+  --header-anchor-gap:   24px;   /* air between the bar and a jump target */
 
-  --phone-offset:        54px;
-  --phone-offset-tablet: 28px;
+  --nav-offset:          48px;
+  --nav-offset-tablet:   24px;
+  --nav-gap:             24px;
+  --nav-gap-tablet:      14px;
+  --nav-size-tablet:     13.5px;
+  --nav-size:            14.5px;
+  --nav-weight:          var(--weight-regular);
+  --nav-link-gap:        6px;    /* label to chevron */
+
+  --phone-offset:        28px;   /* phone to button */
   --phone-gap:           10px;
 
   --chev-offset:         2px;
@@ -161,7 +185,7 @@
   --menu-bridge:       20px;   /* invisible reach so the pointer can cross */
   --menu-travel:       6px;
   --menu-link-padding: 9px 20px;
-  --menu-link-size:    14px;
+  --menu-link-size:    var(--nav-size);
   --menu-link-weight:  var(--weight-regular);
 
   /* ================================================== mobile nav panel */
@@ -185,7 +209,7 @@
 
   --panel-sublist-padding: 2px 0 12px;
   --panel-sublink-padding: 11px 0 11px 18px;
-  --panel-sublink-size:    15px;
+  --panel-sublink-size:    14px;
   --panel-sublink-opacity: 62%;
 
   --panel-cta-gap-before:  28px;
@@ -196,9 +220,9 @@
 
   /* ========================================================== buttons */
 
-  --button-height:          45px;
-  --button-padding-x:       18px;
-  --button-light-padding-x: 20px;
+  --header-button-padding-x: 20px;
+  --button-height:          48px;
+  --button-padding-x:       26px;
   --button-gap:             9px;    /* label to arrow */
   --button-size:            15px;
   --button-weight:          var(--weight-regular);
@@ -212,8 +236,8 @@
   --rating-stars-spacing:   9px;
   --rating-star-gap:        3px;
   --rating-score-size:      19px;
-  --rating-score-weight:    var(--weight-semibold);
-  --rating-count-size:      15px;
+  --rating-score-weight:    var(--weight-regular);   /* Marcellus has one weight */
+  --rating-count-size:      14px;
   --rating-count-weight:    var(--weight-medium);
 
   /* ======================================================= form card */
@@ -224,7 +248,7 @@
   --card-title-weight:      var(--weight-light);
   --card-title-leading:     1.28;
 
-  --card-sub-size:          14px;
+  --card-sub-size:          13.5px;
   --card-sub-weight:        var(--weight-regular);
   --card-sub-leading:       1.42;
   --card-sub-measure:       310px;
@@ -238,17 +262,274 @@
   --label-case:             uppercase;
   --label-gap:              8px;
 
-  --field-height:           37px;
+  --field-height:           var(--button-height);   /* fields and submit always match */
   --field-padding-x:        12px;
-  --field-size:             13.5px;
+  --field-size:             13px;
   --field-weight:           var(--weight-regular);
   --field-gap:              13px;   /* between fields */
-  --field-area-height:      76px;
-  --field-area-padding-y:   10px;
+  --field-area-height:      96px;
+  --field-area-padding-y:   12px;
   --field-area-leading:     1.45;
 
-  --submit-padding:         17px 20px;
   --submit-gap-before:      16px;   /* collapses with --field-gap */
+
+  /* ======================================================== sections */
+
+  --section-title-size:        clamp(32px, 2.9vw, 42px);
+  --section-title-size-mobile: 30px;
+  --section-title-weight:      var(--weight-light);
+  --section-title-leading:     1.18;
+  --section-intro-size:        15px;
+  --section-intro-leading:     1.65;
+  --section-intro-gap:         clamp(14px, 2.2vh, 20px);
+  --section-intro-gap-mobile:  10px;
+  --section-intro-measure:     720px;
+  --section-header-measure:    960px;
+  --section-header-gap:        clamp(36px, 6vh, 60px);   /* header to content */
+  --section-header-gap-short:  28px;   /* laptops up to 800px tall */
+  --section-header-gap-mobile: 24px;
+  --link-underline-offset:     4px;
+  --focus-outline:             2px;
+  --focus-offset:              3px;
+
+  /* ========================================================= reviews */
+
+  /* vertical spacing follows the viewport height, as on JB Construction, so a
+     laptop shows the whole section */
+  --reviews-padding-top:       clamp(72px, calc(14vh - 24px), 136px);
+  --reviews-padding-bottom:    clamp(48px, calc(10vh - 22px), 96px);
+  --reviews-padding-top-mobile:    72px;
+  --reviews-padding-bottom-mobile: 32px;
+  --reviews-gap:               24px;   /* between cards */
+  --reviews-gap-mobile:        14px;
+  --reviews-peek-mobile:       .88;    /* card width as a share of the screen */
+  --reviews-controls-gap:      clamp(24px, 3.6vh, 36px);
+  --reviews-controls-gap-short:  20px;
+  --reviews-controls-gap-mobile: 16px;
+
+  --review-padding:            28px;
+  --review-padding-mobile:     20px;
+  /* a tight contact shadow plus a wide, faint one */
+  --review-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 3%, transparent),
+    0 8px 28px color-mix(in srgb, var(--color-shadow) 5%, transparent);
+  --review-shadow-room-top:    24px;   /* stops the track clipping it */
+  --review-shadow-room-bottom: 40px;
+  --review-avatar-size:        48px;
+  --review-avatar-text:        20px;
+  --review-head-gap:           14px;
+  --review-name-size:          18px;
+  --review-meta-size:          13px;
+  --review-meta-gap:           6px;
+  --review-meta-icon:          16px;
+  --review-rating-gap:         18px;
+  --review-rating-gap-mobile:  14px;
+  --review-badge-size:         20px;
+  --review-headline-size:      20px;
+  --review-headline-weight:    var(--weight-regular);
+  --review-headline-leading:   1.3;
+  --review-headline-gap:       12px;
+  --review-body-size:          14.5px;
+  --review-body-size-mobile:   14.5px;
+  --review-body-leading:       1.7;
+  --review-body-lines:         4;
+  --review-more-size:          14px;
+  --review-body-gap:           10px;
+
+  --slider-button-size:        52px;
+  --slider-button-gap:         8px;
+  --slider-arrow-width:        22px;
+  --progress-width:            min(320px, 50vw);
+  --progress-hit:              24px;
+  --progress-thickness:        2px;
+  --progress-track:            color-mix(in srgb, var(--color-ink) 14%, transparent);
+
+  /* ===================================================== owner story */
+
+  --story-min-height:          clamp(640px, 82svh, 760px);
+  --story-padding:             64px;
+  --story-photo-position:        30% 40%;
+  --story-photo-position-tablet: 57% 40%;
+
+  --story-card-width:          600px;
+  --story-card-width-tablet:   410px;
+  --story-min-height-tablet:   660px;
+  --story-card-padding:        52px 48px;
+  --story-card-line:           12px;    /* the gold line, in from the card's edge */
+  --story-title-size:          34px;
+  --story-title-size-tablet:   27px;
+  --story-body-size-tablet:    14.5px;
+  --story-card-padding-tablet: 42px 40px;
+  --story-title-size-mobile:   27px;
+  --story-title-leading:       1.2;
+  --story-body-gap:            20px;
+  --story-body-size:           15.5px;
+  --story-body-leading:        1.7;
+  --story-paragraph-gap:       .9em;
+  --story-sign-gap:            26px;
+  --story-sign-size:           15px;
+  --story-sign-leading:        1.6;
+
+  --story-scene-height:           min(112vw, 560px);
+  --story-photo-position-stacked: 80% 50%;
+  --story-card-overlap:           44px;
+  --story-card-width-stacked:     560px;
+  --story-card-padding-stacked:   38px 30px;
+  --story-padding-stacked:        24px;
+
+  /* ================================================= project stories */
+
+  --projects-padding:          clamp(72px, 8vw, 128px);
+  --projects-padding-mobile:   64px;
+  --projects-title-measure:    640px;   /* a long heading breaks into even lines */
+  --projects-gap:              24px;
+  --projects-gap-stacked:      56px;
+  --projects-gap-mobile:       44px;
+  --project-ratio:             4 / 3;
+  --project-ratio-stacked:     16 / 9;
+  --project-title-gap:         20px;
+  --project-title-size:        23px;
+  --project-title-size-mobile: 23px;
+  --project-title-leading:     1.25;
+  --project-more-gap:          12px;
+  --project-zoom:              1.03;
+
+  /* ========================================================== process */
+
+  --process-min-height:           clamp(680px, 90svh, 880px);
+  --process-padding:              44px;
+  --process-photo-position:       50% 35%;
+  --process-scene-height:         min(78vw, 480px);
+
+  --process-card-width:           720px;
+  --process-card-width-tablet:    640px;
+  --process-card-width-stacked:   560px;
+  --process-card-padding:         48px 56px 38px;
+  --process-card-padding-tablet:  42px 40px 36px;
+  --process-card-padding-stacked: 38px 30px 32px;
+  --process-title-size:           29px;
+  --process-title-leading:        1.2;
+  --process-intro-gap:            12px;
+  --process-steps-gap:            20px;
+
+  --process-rule:                 color-mix(in srgb, var(--color-gold) 48%, transparent);
+  --process-row-padding:          12px;
+  --process-number-column:        34px;
+  --process-step-size:            19px;
+  --process-sign:                 14px;
+  --process-body-size:            14.5px;
+  --process-body-leading:         1.62;
+  --process-panel-gap:            16px;
+  --process-open:                 .45s;
+  --process-fade:                 .3s;
+
+  /* ======================================================== services */
+
+  --services-header-measure:  720px;
+  --services-gap:             24px;
+  --services-row-gap:         48px;
+  --services-gap-mobile:      40px;
+  --service-line:             12px;   /* the gold line, in from the photo's edge */
+  --service-text-gap:         20px;
+  --service-line-width:       2px;
+  --service-line-color:       color-mix(in srgb, var(--color-gold) 45%, var(--color-gold-text));   /* shows on pale walls */
+  --service-title-size:       23px;
+  --service-body-size:        14.5px;
+  --service-body-leading:     1.6;
+  --service-body-gap:         10px;
+  --service-link-gap:         14px;
+
+  /* ================================================= why choose us */
+
+  --why-padding-top:       clamp(24px, 3vw, 48px);
+  --why-frame-padding:     clamp(56px, 5.4vw, 84px) clamp(32px, 4.4vw, 72px);
+  --why-frame-padding-mobile: 48px 24px 52px;
+  --why-intro-measure:     620px;
+  --why-row-gap:           clamp(44px, 4.4vw, 64px);
+  --why-column-gap:        clamp(28px, 4vw, 64px);
+  --why-body-measure:      310px;
+  --why-icon:              60px;
+  --why-stroke:            1.5;
+  --why-title-gap:         20px;
+  --why-promise-size:      23px;
+  --why-promise-gap:       10px;
+  --why-body-size:         14.5px;
+  --why-body-leading:      1.65;
+
+  --why-ease:              cubic-bezier(.4, 0, .2, 1);
+  --why-draw:              .9s;
+  --why-card-step:         .15s;   /* one card after another */
+  --why-stroke-step:       .18s;   /* one stroke after another */
+  --why-look:              1s;
+  --why-drop:              -5px;
+
+  /* =================================================== service areas */
+
+  --areas-gap:               clamp(40px, 5.6vw, 88px);
+  --areas-stack-gap:         40px;
+  --areas-towns-top:         clamp(28px, 2.8vw, 40px);
+  --areas-town-gap:          16px;
+  --areas-town-column-gap:   24px;
+  --areas-town-min:          150px;
+  --areas-town-size:         19px;
+  --areas-pin:               12px;
+  --areas-pin-gap:           11px;
+  --areas-mat:               22px;    /* white round the map; the gold line runs through it */
+  --areas-map-height:        540px;
+  --areas-map-height-mobile: 400px;
+
+  /* ============================================================= faq */
+
+  --faq-gap:             clamp(40px, 5vw, 72px);
+  --faq-intro-measure:   560px;
+  --faq-row-padding:     30px;   /* JB's roomier rows */
+  --faq-row-padding-mobile: 22px;
+  --faq-sign-gap:        24px;
+
+  /* ======================================================= final cta */
+
+  --final-min-height:          clamp(700px, 92svh, 900px);
+  --final-padding:             44px;
+  --final-photo-position:      50% 22%;
+  --final-card-width:          640px;
+  --final-card-padding:        46px 56px 44px;
+  --final-title-size:          32px;
+  --final-intro-gap:           12px;
+  --final-phone-gap:           14px;
+  --final-phone-size:          21px;
+  --final-form-gap:            24px;
+
+  /* ========================================================== footer */
+
+  --footer-padding:         clamp(56px, 6vw, 88px);
+  --footer-padding-bottom:  28px;
+  --footer-text:            color-mix(in srgb, var(--color-hero-text) 76%, transparent);
+  --footer-rule:            color-mix(in srgb, var(--color-gold) 42%, transparent);
+  --footer-size:            15px;
+  --footer-leading:         1.5;
+  --footer-gap:             clamp(28px, 4vw, 64px);
+  --footer-row-gap:         44px;
+  --footer-link-gap:        13px;
+  --footer-heading-size:    22px;
+  --footer-heading-gap:     22px;
+  --footer-logo:            170px;
+  --footer-line-gap:        20px;
+  --footer-social:          36px;
+  --footer-social-top:      18px;
+  --footer-icon:            19px;
+  --footer-icon-nudge:      2px;
+  --footer-icon-gap:        14px;
+  --footer-contact-gap:     20px;
+  --footer-label-tracking:  .1em;
+  --footer-heading-rule:    44px;
+  --footer-heading-rule-gap: 12px;
+  --footer-cols-top:        clamp(56px, 5.4vw, 80px);
+  --footer-cols-top-mobile: 52px;
+  --footer-social-gap:      6px;
+  --footer-bar-top:         24px;
+  --footer-bar-gap:         8px;
+  --footer-legal-gap:       24px;
+  --footer-bar-size:        13px;
 
   /* ===================================================== entrance pass */
 
@@ -265,6 +546,7 @@
   --enter-delay-nav-2:      210ms;
   --enter-delay-nav-3:      255ms;
   --enter-delay-nav-4:      300ms;
+  --enter-delay-nav-5:      325ms;
   --enter-delay-phone:      350ms;
   --enter-delay-header-cta: 395ms;
 
@@ -275,6 +557,7 @@
   --enter-title-delay:      340ms;
   --enter-lede-rise:        18px;
   --enter-lede-delay:       450ms;
+
   --enter-actions-rise:     16px;
   --enter-action-1-delay:   550ms;
   --enter-action-2-delay:   610ms;

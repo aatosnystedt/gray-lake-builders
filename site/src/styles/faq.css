@@ -1,0 +1,120 @@
+/* ==========================================================================
+   FAQ: JB Construction's centred heading over two columns, with the process
+   section's accordion. Native <details>, so it works without a script and
+   find-in-page opens the right answer.
+   ========================================================================== */
+
+.faq {
+  padding-block: var(--projects-padding);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.faq :focus-visible { outline: var(--focus-outline) solid var(--color-accent); outline-offset: var(--focus-offset); }
+
+.faq__header { max-width: var(--section-header-measure); margin-inline: auto; text-align: center; }
+.faq__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.faq__intro {
+  max-width: var(--faq-intro-measure);
+  margin: var(--section-intro-gap) auto 0;
+  font-size: var(--section-intro-size);
+  line-height: var(--section-intro-leading);
+  text-wrap: balance;
+}
+
+.faq__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: var(--faq-gap);
+  margin-top: var(--section-header-gap);
+}
+
+.faq__list { border-bottom: var(--border-width) solid var(--process-rule); }
+.question { border-top: var(--border-width) solid var(--process-rule); interpolate-size: allow-keywords; }
+
+.question__row {
+  display: grid;
+  grid-template-columns: 1fr var(--process-sign);
+  align-items: center;
+  column-gap: var(--faq-sign-gap);
+  padding: var(--faq-row-padding) 0;
+  list-style: none;
+  cursor: pointer;
+}
+.question__row::-webkit-details-marker { display: none; }
+.question__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--process-step-size);
+  font-weight: var(--weight-regular);
+  line-height: var(--project-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  transition: color var(--duration-hover) ease;
+}
+.question__row:hover .question__title,
+.question[open] .question__title { color: var(--color-accent); }
+.faq .question__row:focus-visible { outline-offset: calc(var(--focus-outline) * -1); }
+
+/* a plus that closes into a minus */
+.question__sign { position: relative; height: var(--process-sign); }
+.question__sign::before,
+.question__sign::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: var(--toggle-bar-thickness);
+  margin-top: calc(var(--toggle-bar-thickness) / -2);
+  background: var(--color-gold-text);
+  transition: transform var(--process-open) var(--ease-header);
+}
+.question:not([open]) .question__sign::after { transform: rotate(90deg); }
+
+.question__answer {
+  margin: 0;
+  padding: 0 calc(var(--process-sign) + var(--faq-sign-gap)) var(--faq-row-padding) 0;
+  font-size: var(--process-body-size);
+  line-height: var(--process-body-leading);
+  color: var(--color-ink-muted);
+  text-wrap: pretty;
+}
+
+/* opens smoothly where the browser can; elsewhere it just opens */
+.question::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: block-size var(--process-open) var(--ease-header),
+              opacity var(--process-fade) ease,
+              content-visibility var(--process-open) allow-discrete;
+}
+.question[open]::details-content { block-size: auto; opacity: 1; }
+
+/* one column: the two lists read as one */
+@media (max-width: 900px) {
+  .faq__columns { grid-template-columns: minmax(0, 1fr); }
+  .faq__list:first-child { border-bottom: 0; }
+}
+
+@media (max-width: 767px) {
+  .faq { padding-block: var(--projects-padding-mobile); }
+  .faq__title { font-size: var(--section-title-size-mobile); }
+  .faq__intro { margin-top: var(--section-intro-gap-mobile); }
+  .faq__columns { --faq-row-padding: var(--faq-row-padding-mobile); margin-top: var(--section-header-gap-mobile); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question::details-content,
+  .question__sign::before,
+  .question__sign::after { transition-duration: var(--duration-reduced); }
+}

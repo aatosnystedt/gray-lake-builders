@@ -1,0 +1,24 @@
+---
+/* Slim line icons for the six promises, in order. JB Construction's set and
+   draw-in, with a lock and a camera added. --i is a stroke's place in
+   the draw. */
+const ICONS = [
+  // a closed padlock: Price Lock
+  { name: 'lock', strokes: ['M15 22v-6a9 9 0 0 1 18 0v6', 'M12 22h24a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V24a2 2 0 0 1 2-2z', 'M24 29v5'] },
+  // a magnifier over a corner of the plan: a free look at your plans
+  { name: 'magnifier', strokes: ['M32 21a11 11 0 1 1-22 0a11 11 0 0 1 22 0z', 'M29 29l10 10', 'M16 25v-9h9'] },
+  // a hard hat: trades day
+  { name: 'hardhat', strokes: ['M12 32v-2a12 12 0 0 1 24 0v2', 'M8 32h32a1.75 1.75 0 0 1 0 3.5H8A1.75 1.75 0 0 1 8 32z', 'M20.5 18.6V26M27.5 18.6V26'] },
+  // a shield and a check: people we trust
+  { name: 'shield', strokes: ['M24 7l13 5v10c0 8.5-5.5 14-13 17-7.5-3-13-8.5-13-17V12z', 'M18 23l4.5 4.5 8-8.5'] },
+  // a camera: you see the job
+  { name: 'camera', strokes: ['M18 13l2.5-4h7l2.5 4', 'M9 13h30a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V15a2 2 0 0 1 2-2z', 'M31.5 26a7.5 7.5 0 1 1-15 0a7.5 7.5 0 0 1 15 0z'] },
+  // a full turn and a check: we make it right
+  { name: 'redo', strokes: ['M39 24A15 15 0 1 1 36.99 16.5', 'M32.3 14.8L37 16.5l.9-4.9', 'M18 24.5l4 4 8-8'] },
+];
+const { index } = Astro.props;
+const { name, strokes } = ICONS[index % ICONS.length];
+---
+<svg class={`why-icon why-icon--${name}`} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <g>{strokes.map((d, i) => <path d={d} style={`--i:${i}`} />)}</g>
+</svg>

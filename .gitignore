@@ -16,3 +16,12 @@ dist/
 .env
 .env.local
 .env*.local
+
+# Local copy of the unpublished Sanity draft (npm run draft)
+site/.draft.json
+
+# Client onboarding material (not part of the site)
+_onboarding/
+
+# Photos pulled from the current site (originals, not deployed)
+_photos/

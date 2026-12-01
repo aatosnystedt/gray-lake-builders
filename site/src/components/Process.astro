@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/process-photo.jpg';
+import { blockToHtml } from '../lib/blocks.js';
+
+const { process } = Astro.props;
+---
+<section class="process" id="process" aria-labelledby="process-title" data-process>
+  <div class="process__scene">
+    <Image class="process__photo" src={photo} alt="Freestanding tub by the windows in a Breckenridge bathroom we remodeled" widths={[640, 1000, 1600, 2560]} sizes="(max-width: 900px) 120vw, 100vw" loading="lazy" />
+  </div>
+
+  <div class="shell process__inner">
+    <div class="process__card">
+      <h2 class="process__title" id="process-title">{process.heading}</h2>
+      {process.intro.map((block) => <p class="process__intro" set:html={blockToHtml(block)} />)}
+
+      <ol class="process__steps" role="list">
+        {process.steps.map(({ title, body }, i) => (
+          <li class="step" data-step>
+            <h3 class="step__title">
+              <button class="step__button" type="button" id={`step-${i}`} aria-expanded="true" aria-controls={`step-${i}-panel`}>
+                <span class="step__number">{i + 1}</span>
+                <span>{title}</span>
+                <span class="step__sign" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="step__panel" id={`step-${i}-panel`} role="region" aria-labelledby={`step-${i}`}>
+              <div class="step__clip"><p class="step__body">{body}</p></div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script src="../scripts/process.js"></script>

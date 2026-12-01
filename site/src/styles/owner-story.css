@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Owner story. One wide, untouched photo of him with the story on a white
+   card framed by a fine gold line. From 900px down the photo sits on top and
+   the card overlaps its bottom edge.
+   ========================================================================== */
+
+.story {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-surface-alt);
+  color: var(--color-ink);
+}
+.story :focus-visible { outline: var(--focus-outline) solid var(--color-accent); outline-offset: var(--focus-offset); }
+
+.story__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.story__photo {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--story-photo-position);
+}
+
+.story__inner {
+  display: flex;
+  align-items: center;
+  min-height: var(--story-min-height);
+  padding-block: var(--story-padding);
+}
+
+.story__card {
+  width: var(--story-card-width);
+  padding: var(--story-card-padding);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  outline: var(--border-width) solid var(--color-gold);
+  outline-offset: calc(var(--story-card-line) * -1);
+}
+
+.story__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: var(--story-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--story-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.story__body {
+  margin-top: var(--story-body-gap);
+  font-size: var(--story-body-size);
+  line-height: var(--story-body-leading);
+  color: var(--color-ink-muted);
+}
+.story__body p { margin: 0; text-wrap: pretty; }
+.story__body p + p { margin-top: var(--story-paragraph-gap); }
+
+.story__sign {
+  margin: var(--story-sign-gap) 0 0;
+  font-size: var(--story-sign-size);
+  line-height: var(--story-sign-leading);
+  color: var(--color-ink-muted);
+}
+.story__name { display: block; font-weight: var(--weight-semibold); color: var(--color-ink); }
+
+@media (max-width: 1180px) {
+  .story__inner { min-height: var(--story-min-height-tablet); }
+  .story__photo { object-position: var(--story-photo-position-tablet); }
+  .story__card { width: var(--story-card-width-tablet); padding: var(--story-card-padding-tablet); }
+  .story__title { font-size: var(--story-title-size-tablet); }
+  .story__body { font-size: var(--story-body-size-tablet); }
+}
+
+@media (max-width: 900px) {
+  .story__scene {
+    position: relative;
+    inset: auto;
+    height: var(--story-scene-height);
+  }
+  .story__photo { object-position: var(--story-photo-position-stacked); }
+
+  .story__inner {
+    min-height: 0;
+    margin-top: calc(var(--story-card-overlap) * -1);
+    padding-block: 0 var(--story-padding-stacked);
+  }
+  .story__card {
+    width: 100%;
+    max-width: var(--story-card-width-stacked);
+    margin-inline: auto;
+    padding: var(--story-card-padding-stacked);
+  }
+  .story__title { font-size: var(--section-title-size-mobile); }
+  .story__body { font-size: var(--story-body-size); }
+}
+
+@media (max-width: 620px) {
+  .story__title { font-size: var(--story-title-size-mobile); }
+}

@@ -1,0 +1,259 @@
+/* ==========================================================================
+   Reviews slider. Same build as JB Construction's, on Gray Lake's tokens white
+   cards on a warm page background. Breakpoints are JB's too: 1023px / 767px.
+   ========================================================================== */
+
+.text-link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: var(--link-underline-offset);
+  transition: color var(--duration-hover) ease;
+}
+.text-link:hover { color: var(--color-accent-hover); }
+
+.reviews :focus-visible {
+  outline: var(--focus-outline) solid var(--color-accent);
+  outline-offset: var(--focus-offset);
+}
+
+.reviews {
+  padding-block: var(--reviews-padding-top) var(--reviews-padding-bottom);
+  background: var(--color-surface-alt);
+  color: var(--color-ink);
+}
+
+.reviews__title {
+  max-width: var(--section-header-measure);
+  margin: 0;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.reviews__intro {
+  max-width: var(--section-intro-measure);
+  margin: var(--section-intro-gap) 0 0;
+  font-size: var(--section-intro-size);
+  line-height: var(--section-intro-leading);
+  text-wrap: pretty;
+}
+
+/* The track runs the full width of the screen; cards line up with the page
+   shell and the ones either side run off the edges. */
+.reviews__slider {
+  container-type: inline-size;
+  --view: min(100cqi - var(--layout-gutter) * 2, var(--layout-shell));
+  --bleed: calc((100cqi - var(--view)) / 2);
+  display: grid;
+  row-gap: var(--reviews-controls-gap);
+  margin-top: var(--section-header-gap);
+}
+
+.reviews__track {
+  --per-view: 3;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((var(--view) - var(--reviews-gap) * (var(--per-view) - 1)) / var(--per-view));
+  gap: var(--reviews-gap);
+  align-items: start;   /* opening one review only grows that card */
+  margin: calc(var(--review-shadow-room-top) * -1) 0 calc(var(--review-shadow-room-bottom) * -1);
+  padding: var(--review-shadow-room-top) var(--bleed) var(--review-shadow-room-bottom);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bleed);
+  scrollbar-width: none;
+}
+.reviews__track::-webkit-scrollbar { display: none; }
+
+.review {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--card-h, 0);   /* set by reviews.js to the tallest closed card */
+  padding: var(--review-padding);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--review-shadow);
+  scroll-snap-align: start;
+}
+.review p { margin: 0; }
+
+.review__head { display: flex; align-items: center; gap: var(--review-head-gap); }
+
+.review__avatar {
+  flex: none;
+  width: var(--review-avatar-size);
+  height: var(--review-avatar-size);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.review__avatar--letter {
+  display: grid;
+  place-items: center;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--review-avatar-text);
+  line-height: 1;
+}
+
+.review__name {
+  font-family: var(--font-display);
+  font-size: var(--review-name-size);
+  font-weight: var(--review-headline-weight);
+  line-height: var(--review-headline-leading);
+}
+.review__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--review-meta-gap);
+  font-size: var(--review-meta-size);
+  color: var(--color-ink-muted);
+}
+.review__meta img { width: var(--review-meta-icon); height: var(--review-meta-icon); }
+
+.review__rating {
+  display: flex;
+  align-items: center;
+  gap: var(--rating-spacing);
+  margin-top: var(--review-rating-gap);
+}
+.review__stars { display: flex; gap: var(--rating-star-gap); color: var(--color-rating); }
+.review__badge { width: var(--review-badge-size); height: var(--review-badge-size); color: var(--color-verified); }
+.review__badge-check { stroke: var(--color-on-accent); }
+
+.review__headline {
+  margin: var(--review-headline-gap) 0 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--review-headline-size);
+  font-weight: var(--review-headline-weight);
+  line-height: var(--review-headline-leading);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.review__body {
+  position: relative;
+  max-height: calc(1em * var(--review-body-leading) * var(--review-body-lines));
+  margin-top: var(--review-body-gap);
+  overflow: hidden;
+  font-size: var(--review-body-size);
+  line-height: var(--review-body-leading);
+}
+.review__body p + p { margin-top: .75em; }
+.review__body.is-clamped::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(1em * var(--review-body-leading));
+  background: linear-gradient(transparent, var(--color-surface));
+}
+.review__body.is-open { max-height: none; }
+.review__body.is-open::after { display: none; }
+
+.review__more {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: var(--review-headline-gap) 0 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--review-more-size);
+  cursor: pointer;
+}
+
+/* controls ---------------------------------------------------------------- */
+
+.reviews__controls { position: relative; display: flex; align-items: center; justify-content: space-between; }
+.reviews__arrows { display: flex; gap: var(--slider-button-gap); }
+
+.reviews__nav {
+  display: grid;
+  place-items: center;
+  width: var(--slider-button-size);
+  height: var(--slider-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--duration-hover) ease;
+}
+.reviews__nav:hover { background: var(--color-accent-hover); }
+.reviews__nav .arrow { width: var(--slider-arrow-width); height: auto; }
+.reviews__nav--prev .arrow { rotate: 180deg; }
+
+/* a thin progress line: one segment per position, filled up to the current */
+.reviews__progress { display: flex; width: var(--progress-width); }
+.reviews__progress button {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  height: var(--progress-hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.reviews__progress button::before {
+  content: "";
+  height: var(--progress-thickness);
+  background: var(--color-accent);
+  transition: background-color var(--duration-hover) ease;
+}
+.reviews__progress button[aria-current="true"] ~ button::before { background: var(--progress-track); }
+
+.reviews__count {
+  display: none;
+  margin: 0;
+  font-size: var(--review-more-size);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-ink-muted);
+}
+
+/* short laptops: tighten the inner gaps so the controls still land on screen */
+@media (min-width: 768px) and (max-height: 800px) {
+  .reviews__slider { row-gap: var(--reviews-controls-gap-short); margin-top: var(--section-header-gap-short); }
+}
+
+@media (min-width: 768px) {
+  /* outer cards fade out toward the screen edges */
+  .reviews__track {
+    mask-image: linear-gradient(to right, transparent, black var(--bleed), black calc(100% - var(--bleed)), transparent);
+  }
+}
+
+/* narrow columns: wrap a headline rather than cut a quote short */
+@media (max-width: 1180px) {
+  .review__headline { white-space: normal; }
+}
+
+@media (max-width: 1023px) {
+  .reviews__track { --per-view: 2; }
+}
+
+/* one card at a time with the next one peeking; a count replaces the line */
+@media (max-width: 767px) {
+  .reviews { padding-block: var(--reviews-padding-top-mobile) var(--reviews-padding-bottom-mobile); }
+  .reviews__title { font-size: var(--section-title-size-mobile); }
+  .reviews__intro { margin-top: var(--section-intro-gap-mobile); }
+  .reviews__slider { row-gap: var(--reviews-controls-gap-mobile); margin-top: var(--section-header-gap-mobile); }
+  .reviews__track { grid-auto-columns: calc(var(--view) * var(--reviews-peek-mobile)); gap: var(--reviews-gap-mobile); }
+  .reviews__progress { display: none; }
+  .reviews__count { display: block; }
+  .review { padding: var(--review-padding-mobile); }
+  .review__rating { margin-top: var(--review-rating-gap-mobile); }
+  .review__body { font-size: var(--review-body-size-mobile); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviews__nav, .reviews__progress button::before, .text-link { transition-duration: var(--duration-reduced); }
+}

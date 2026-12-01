@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Service areas: the towns beside the Google Business Profile map, which is
+   mounted in the owner card's gold line. Stacks at 900px.
+   ========================================================================== */
+
+.areas {
+  padding-block: var(--projects-padding);
+  background: var(--color-surface-alt);
+  color: var(--color-ink);
+}
+.areas :focus-visible { outline: var(--focus-outline) solid var(--color-accent); outline-offset: var(--focus-offset); }
+
+.areas__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: var(--areas-gap);
+}
+
+.areas__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.areas__intro {
+  max-width: var(--section-intro-measure);
+  margin: var(--section-intro-gap) 0 0;
+  font-size: var(--section-intro-size);
+  line-height: var(--section-intro-leading);
+  text-wrap: pretty;
+}
+
+.areas__towns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--areas-town-gap) var(--areas-town-column-gap);
+  margin: var(--areas-towns-top) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.town {
+  display: flex;
+  align-items: center;
+  gap: var(--areas-pin-gap);
+  font-family: var(--font-display);
+  font-size: var(--areas-town-size);
+  line-height: var(--project-title-leading);
+  letter-spacing: var(--tracking-display);
+}
+.town__pin { flex: none; width: var(--areas-pin); height: auto; overflow: visible; }
+.town__pin * {
+  fill: none;
+  stroke: var(--service-line-color);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.town__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: var(--border-width);
+  text-underline-offset: var(--link-underline-offset);
+  transition: color var(--duration-hover) ease;
+}
+.town__link:hover { color: var(--color-accent); }
+
+.areas__map {
+  padding: var(--areas-mat);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  outline: var(--border-width) solid var(--color-gold);
+  outline-offset: calc(var(--story-card-line) * -1);
+}
+.areas__map iframe {
+  display: block;
+  width: 100%;
+  height: var(--areas-map-height);
+  border: 0;
+  background: var(--color-surface-hover);
+}
+
+@media (max-width: 900px) {
+  .areas__layout { grid-template-columns: minmax(0, 1fr); row-gap: var(--areas-stack-gap); }
+  .areas__towns { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--areas-town-min)), 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .areas { padding-block: var(--projects-padding-mobile); }
+  .areas__title { font-size: var(--section-title-size-mobile); }
+  .areas__intro { margin-top: var(--section-intro-gap-mobile); }
+  .areas__map iframe { height: var(--areas-map-height-mobile); }
+}
